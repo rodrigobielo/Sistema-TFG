@@ -1,0 +1,126 @@
+<!-- src/componentes/destinos.component/destinos.component.html -->
+<div class="destinos-container">
+  <!-- Header -->
+  <div class="destinos-header">
+    <div class="container">
+      <div class="header-content">
+        <h1 class="header-title">Hoteles Más Visitados</h1>
+        <p class="header-subtitle">Descubre los mejores alojamientos en Guinea Ecuatorial</p>
+        <div class="header-stats">
+          <span class="stat-badge">
+            <i class="bi bi-building"></i> {{ hoteles.length }} Hoteles
+          </span>
+          <span class="stat-badge">
+            <i class="bi bi-star-fill"></i> 4.7 Promedio
+          </span>
+          <span class="stat-badge">
+            <i class="bi bi-arrow-left-right"></i> Desliza para ver más
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Carrusel Horizontal -->
+  <div class="carousel-wrapper">
+    <!-- Botón izquierdo -->
+    <button 
+      class="scroll-btn scroll-left" 
+      (click)="scrollLeft()"
+      [class.hidden]="!canScrollLeft">
+      <i class="bi bi-chevron-left"></i>
+    </button>
+
+    <!-- Contenedor desplazable -->
+    <div 
+      class="hotels-scroll-container" 
+      #scrollContainer
+      (scroll)="onScroll()">
+      <div class="hotels-track">
+        <div *ngFor="let hotel of hoteles" class="hotel-card">
+          <div class="card-image">
+            <img [src]="hotel.imagen" [alt]="hotel.nombre" loading="lazy">
+            <div class="card-badge" *ngIf="hotel.rating >= 4.8">
+              <i class="bi bi-trophy-fill"></i> Top Rated
+            </div>
+            <div class="card-overlay">
+              <button class="btn-quick-view" (click)="reservarHotel(hotel)">
+                <i class="bi bi-eye"></i> Vista Rápida
+              </button>
+            </div>
+          </div>
+          
+          <div class="card-content">
+            <div class="card-header">
+              <h3 class="hotel-name">{{ hotel.nombre }}</h3>
+              <div class="rating">
+                <i *ngFor="let star of getStars(hotel.rating)" 
+                   [class]="'bi bi-star' + (star === 'full' ? '-fill' : (star === 'half' ? '-half' : ''))"
+                   [class.filled]="star === 'full'"
+                   [class.half]="star === 'half'"></i>
+                <span class="rating-value">{{ hotel.rating }}</span>
+              </div>
+            </div>
+            
+            <div class="hotel-location">
+              <i class="bi bi-geo-alt-fill"></i>
+              <span>{{ hotel.ubicacion }}</span>
+            </div>
+            
+            <p class="hotel-description">{{ hotel.descripcion }}</p>
+            
+            <div class="hotel-amenities">
+              <span *ngFor="let amenity of hotel.amenities.slice(0, 3)" class="amenity-tag">
+                <i class="bi bi-check-circle-fill"></i> {{ amenity }}
+              </span>
+              <span *ngIf="hotel.amenities.length > 3" class="amenity-more">
+                +{{ hotel.amenities.length - 3 }} más
+              </span>
+            </div>
+            
+            <div class="card-footer">
+              <div class="price-section">
+                <span class="price-label">Desde</span>
+                <span class="price-value">{{ formatPrecio(hotel.precioMinimo) }}</span>
+                <span class="price-period">/ noche</span>
+              </div>
+              <button class="btn-reservar" (click)="reservarHotel(hotel)">
+                <i class="bi bi-calendar-check"></i>
+                Reservar
+                <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botón derecho -->
+    <button 
+      class="scroll-btn scroll-right" 
+      (click)="scrollRight()"
+      [class.hidden]="!canScrollRight">
+      <i class="bi bi-chevron-right"></i>
+    </button>
+  </div>
+
+  <!-- Indicadores de scroll (opcional) -->
+  <div class="scroll-indicators">
+    <div class="scroll-progress">
+      <div class="scroll-progress-bar" [style.width.%]="getScrollProgress()"></div>
+    </div>
+  </div>
+  
+  <!-- CTA adicional -->
+  <div class="cta-section">
+    <div class="container">
+      <div class="cta-content">
+        <h3>¿Buscas algo más exclusivo?</h3>
+        <p>Contáctanos para ofertas personalizadas y paquetes especiales</p>
+        <button class="btn-contact">
+          <i class="bi bi-envelope"></i> Contactar Asesor
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

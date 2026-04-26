@@ -1,0 +1,133 @@
+<!-- Modal/Formulario de Login -->
+<div *ngIf="mostrarLogin" class="login-overlay">
+  <div class="container mt-5">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="card shadow-lg animate__animated animate__fadeInUp">
+          <div class="card-header bg-warning text-dark py-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <h3 class="mb-0">
+                <i class="bi bi-box-arrow-in-right me-2"></i>
+                Iniciar Sesión
+              </h3>
+              <button type="button" class="btn-close" (click)="onCancel()" aria-label="Close"></button>
+            </div>
+          </div>
+          
+          <div class="card-body p-4">
+            <form #loginForm="ngForm" (ngSubmit)="onSubmit()">
+              <!-- Email -->
+              <div class="mb-3">
+                <label for="email" class="form-label">
+                  <i class="bi bi-envelope me-1"></i>
+                  Correo Electrónico <span class="text-danger">*</span>
+                </label>
+                <input 
+                  type="email" 
+                  class="form-control" 
+                  id="email"
+                  [(ngModel)]="credenciales.email"
+                  name="email"
+                  required
+                  email
+                  #email="ngModel">
+                <div *ngIf="email.invalid && email.touched" class="text-danger small mt-1">
+                  <div *ngIf="email.errors?.['required']">El email es obligatorio</div>
+                  <div *ngIf="email.errors?.['email']">Formato de email inválido</div>
+                </div>
+              </div>
+
+              <!-- Contraseña -->
+              <div class="mb-3">
+                <label for="contrasena" class="form-label">
+                  <i class="bi bi-lock me-1"></i>
+                  Contraseña <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <input 
+                    [type]="mostrarPassword ? 'text' : 'password'" 
+                    class="form-control" 
+                    id="contrasena"
+                    [(ngModel)]="credenciales.contrasena"
+                    name="contrasena"
+                    required
+                    minlength="6"
+                    #contrasena="ngModel">
+                  <button 
+                    class="btn btn-outline-secondary" 
+                    type="button"
+                    (click)="togglePasswordVisibility()">
+                    <i [class]="mostrarPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+                  </button>
+                </div>
+                <div *ngIf="contrasena.invalid && contrasena.touched" class="text-danger small mt-1">
+                  <div *ngIf="contrasena.errors?.['required']">La contraseña es obligatoria</div>
+                  <div *ngIf="contrasena.errors?.['minlength']">Mínimo 6 caracteres</div>
+                </div>
+              </div>
+
+              <!-- Opciones adicionales -->
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="form-check">
+                  <input 
+                    type="checkbox" 
+                    class="form-check-input" 
+                    id="recordar"
+                    [(ngModel)]="recordarSesion"
+                    name="recordar">
+                  <label class="form-check-label" for="recordar">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Recordarme
+                  </label>
+                </div>
+                <a href="#" class="text-decoration-none text-warning" (click)="onForgotPassword($event)">
+                  <i class="bi bi-question-circle me-1"></i>
+                  ¿Olvidaste tu contraseña?
+                </a>
+              </div>
+
+              <!-- Mensaje de error general -->
+              <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                {{ errorMessage }}
+                <button type="button" class="btn-close" (click)="clearErrorMessage()" aria-label="Close"></button>
+              </div>
+
+              <!-- Botones de acción -->
+              <div class="d-flex gap-2 mt-4">
+                <button 
+                  type="submit" 
+                  class="btn btn-warning flex-grow-1"
+                  [disabled]="loginForm.invalid || isLoading">
+                  <i class="bi" [class.bi-box-arrow-in-right]="!isLoading" [class.bi-hourglass-split]="isLoading"></i>
+                  <span *ngIf="!isLoading" class="ms-2">Iniciar Sesión</span>
+                  <span *ngIf="isLoading" class="ms-2">Iniciando sesión...</span>
+                </button>
+                <button 
+                  type="button" 
+                  class="btn btn-outline-secondary"
+                  (click)="onCancel()">
+                  <i class="bi bi-x-circle me-2"></i>
+                  Cancelar
+                </button>
+              </div>
+
+              <!-- Enlace a registro -->
+              <div class="text-center mt-4">
+                <p class="mb-0">
+                  <small class="text-muted">
+                    ¿No tienes una cuenta? 
+                    <a href="#" class="text-decoration-none text-warning fw-bold" (click)="onRegister($event)">
+                      <i class="bi bi-person-plus me-1"></i>
+                      Regístrate aquí
+                    </a>
+                  </small>
+                </p>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

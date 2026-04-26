@@ -1,0 +1,114 @@
+<!-- src/componentes/otros.componentes/otros.componentes.html -->
+<div class="turismo-container">
+  <!-- Header -->
+  <div class="turismo-header">
+    <div class="container">
+      <div class="header-content">
+        <h1 class="header-title">Lugares Turísticos</h1>
+        <p class="header-subtitle">Descubre los rincones más fascinantes de Guinea Ecuatorial</p>
+        <div class="header-stats">
+          <span class="stat-badge">
+            <i class="bi bi-tree-fill"></i> {{ lugares.length }} Lugares
+          </span>
+          <span class="stat-badge">
+            <i class="bi bi-heart-fill"></i> {{ totalLikes }} Likes totales
+          </span>
+          <span class="stat-badge">
+            <i class="bi bi-arrow-left-right"></i> Desliza para ver más
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Carrusel Horizontal -->
+  <div class="carousel-wrapper">
+    <!-- Botón izquierdo -->
+    <button 
+      class="scroll-btn scroll-left" 
+      (click)="scrollLeft()"
+      [class.hidden]="!canScrollLeft">
+      <i class="bi bi-chevron-left"></i>
+    </button>
+
+    <!-- Contenedor desplazable -->
+    <div 
+      class="cards-scroll-container" 
+      #scrollContainer
+      (scroll)="onScroll()">
+      <div class="cards-track">
+        <div *ngFor="let lugar of lugares" class="turismo-card">
+          <div class="card-image">
+            <img [src]="lugar.imagen" [alt]="lugar.nombre" loading="lazy">
+            <div class="card-badge" *ngIf="lugar.destacado">
+              <i class="bi bi-trophy-fill"></i> Destacado
+            </div>
+            <div class="card-overlay">
+              <button class="btn-quick-view" (click)="visitarLugar(lugar)">
+                <i class="bi bi-eye"></i> Vista Rápida
+              </button>
+            </div>
+          </div>
+          
+          <div class="card-content">
+            <div class="card-header">
+              <h3 class="lugar-nombre">{{ lugar.nombre }}</h3>
+            </div>
+            
+            <div class="lugar-ubicacion">
+              <i class="bi bi-geo-alt-fill"></i>
+              <span>{{ lugar.ubicacion }}</span>
+            </div>
+            
+            <p class="lugar-descripcion">{{ lugar.descripcion }}</p>
+            
+            <div class="card-footer">
+              <div class="likes-section">
+                <button 
+                  class="btn-like" 
+                  [class.liked]="lugar.liked"
+                  (click)="toggleLike(lugar)">
+                  <i class="bi" [class.bi-heart]="!lugar.liked" [class.bi-heart-fill]="lugar.liked"></i>
+                  <span class="likes-count">{{ formatLikes(lugar.likes) }}</span>
+                </button>
+              </div>
+              <button class="btn-visitar" (click)="visitarLugar(lugar)">
+                <i class="bi bi-compass"></i>
+                Visitar
+                <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botón derecho -->
+    <button 
+      class="scroll-btn scroll-right" 
+      (click)="scrollRight()"
+      [class.hidden]="!canScrollRight">
+      <i class="bi bi-chevron-right"></i>
+    </button>
+  </div>
+
+  <!-- Indicadores de scroll -->
+  <div class="scroll-indicators">
+    <div class="scroll-progress">
+      <div class="scroll-progress-bar" [style.width.%]="getScrollProgress()"></div>
+    </div>
+  </div>
+  
+  <!-- CTA adicional -->
+  <div class="cta-section">
+    <div class="container">
+      <div class="cta-content">
+        <h3>¿Quieres explorar más?</h3>
+        <p>Descubre rutas turísticas personalizadas y guías locales expertos</p>
+        <button class="btn-contact">
+          <i class="bi bi-envelope"></i> Contactar Asesor
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

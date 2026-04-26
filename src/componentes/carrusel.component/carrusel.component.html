@@ -1,0 +1,93 @@
+<!-- src/componentes/carrusel/carrusel.component.html -->
+<div 
+  class="carousel-container"
+  (mouseenter)="stopAutoSlide()"
+  (mouseleave)="startAutoSlide()"
+  (touchstart)="onTouchStart($event)"
+  (touchend)="onTouchEnd($event)"
+  tabindex="0"
+  (keydown)="onKeydown($event)"
+  role="region"
+  aria-label="Carrusel de hoteles"
+>
+  
+  <!-- Slides -->
+  <div class="carousel-slides">
+    <div 
+      *ngFor="let slide of slides; let i = index"
+      class="carousel-slide"
+      [class.active]="i === currentSlide"
+      [style.transform]="'translateX(' + ((i - currentSlide) * 100) + '%)'"
+    >
+      <div class="slide-content">
+        <div class="slide-image">
+          <img 
+            [src]="slide.imageUrl" 
+            [alt]="slide.title"
+            loading="lazy"
+          >
+          <div class="slide-overlay"></div>
+        </div>
+        
+        <div class="slide-text">
+          <div class="container">
+            <div class="row justify-content-center">
+              <div class="col-lg-8 text-center">
+                <div class="animated-content">
+                  <span class="hotel-badge">{{ slide.subtitle }}</span>
+                  <h1 class="slide-title">{{ slide.title }}</h1>
+                  <p class="slide-description">{{ slide.description }}</p>
+                  <button 
+                    class="btn-slide"
+                    (click)="handleButtonClick(slide)"
+                    aria-label="Reservar en {{ slide.title }}"
+                  >
+                    {{ slide.buttonText }}
+                    <i class="bi bi-arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botones de navegación -->
+  <button 
+    class="carousel-control prev" 
+    (click)="previousSlide(); resetAutoSlide()"
+    aria-label="Diapositiva anterior"
+  >
+    <i class="bi bi-chevron-left"></i>
+  </button>
+  
+  <button 
+    class="carousel-control next" 
+    (click)="nextSlide(); resetAutoSlide()"
+    aria-label="Diapositiva siguiente"
+  >
+    <i class="bi bi-chevron-right"></i>
+  </button>
+
+  <!-- Indicadores -->
+  <div class="carousel-indicators">
+    <button
+      *ngFor="let slide of slides; let i = index"
+      class="indicator"
+      [class.active]="i === currentSlide"
+      (click)="goToSlide(i)"
+      [attr.aria-label]="'Ir a diapositiva ' + (i + 1)"
+    >
+      <span class="indicator-dot"></span>
+      <span class="indicator-progress" [class.active]="i === currentSlide"></span>
+    </button>
+  </div>
+
+  <!-- Temporizador visual -->
+  <div class="carousel-timer" *ngIf="intervalId">
+    <div class="timer-bar" [style.animation]="'slideTimer 6s linear infinite'"></div>
+  </div>
+
+</div>

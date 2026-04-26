@@ -1,0 +1,284 @@
+<!-- Modal/Formulario de Registro -->
+<div *ngIf="mostrarFormulario" class="registro-overlay">
+  <div class="container mt-5">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="card shadow-lg animate__animated animate__fadeInUp">
+          <div class="card-header bg-warning text-dark py-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <div class="d-flex align-items-center">
+                <!-- Logo agregado aquí -->
+                <img src="../logo.jpeg" alt="Logo" class="me-2" style="height: 40px; width: auto;">
+                <h3 class="mb-0">
+                  <i class="bi bi-person-badge me-2"></i>
+                  Crear Cuenta
+                </h3>
+              </div>
+              <button type="button" class="btn-close" (click)="onCancel()" aria-label="Close"></button>
+            </div>
+          </div>
+          
+          <div class="card-body p-4">
+            <!-- Mostrar mensaje de error si existe -->
+            <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>
+              {{ errorMessage }}
+              <button type="button" class="btn-close" (click)="errorMessage = ''" aria-label="Close"></button>
+            </div>
+
+            <!-- Mostrar loading mientras se procesa -->
+            <div *ngIf="cargando" class="text-center mb-3">
+              <div class="spinner-border text-warning" role="status">
+                <span class="visually-hidden">Cargando...</span>
+              </div>
+              <p class="mt-2">Procesando tu registro...</p>
+            </div>
+
+            <form #registroForm="ngForm" (ngSubmit)="onSubmit()">
+              <div class="row">
+                <!-- Nombre -->
+                <div class="col-md-6 mb-3">
+                  <label for="nombre" class="form-label">
+                    <i class="bi bi-person me-1"></i>
+                    Nombre <span class="text-danger">*</span>
+                  </label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    id="nombre"
+                    [(ngModel)]="usuario.nombre"
+                    name="nombre"
+                    required
+                    minlength="2"
+                    #nombre="ngModel">
+                  <div *ngIf="nombre.invalid && nombre.touched" class="text-danger small mt-1">
+                    <div *ngIf="nombre.errors?.['required']">El nombre es obligatorio</div>
+                    <div *ngIf="nombre.errors?.['minlength']">Mínimo 2 caracteres</div>
+                  </div>
+                </div>
+
+                <!-- Apellidos -->
+                <div class="col-md-6 mb-3">
+                  <label for="apellidos" class="form-label">
+                    <i class="bi bi-person-badge me-1"></i>
+                    Apellidos <span class="text-danger">*</span>
+                  </label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    id="apellidos"
+                    [(ngModel)]="usuario.apellidos"
+                    name="apellidos"
+                    required
+                    minlength="2"
+                    #apellidos="ngModel">
+                  <div *ngIf="apellidos.invalid && apellidos.touched" class="text-danger small mt-1">
+                    <div *ngIf="apellidos.errors?.['required']">Los apellidos son obligatorios</div>
+                    <div *ngIf="apellidos.errors?.['minlength']">Mínimo 2 caracteres</div>
+                  </div>
+                </div>
+
+                <!-- Usuario -->
+                <div class="col-md-6 mb-3">
+                  <label for="usuario" class="form-label">
+                    <i class="bi bi-person-circle me-1"></i>
+                    Nombre de Usuario <span class="text-danger">*</span>
+                  </label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    id="usuario"
+                    [(ngModel)]="usuario.usuario"
+                    name="usuario"
+                    required
+                    minlength="3"
+                    #usuarioCtrl="ngModel">
+                  <div *ngIf="usuarioCtrl.invalid && usuarioCtrl.touched" class="text-danger small mt-1">
+                    <div *ngIf="usuarioCtrl.errors?.['required']">El usuario es obligatorio</div>
+                    <div *ngIf="usuarioCtrl.errors?.['minlength']">Mínimo 3 caracteres</div>
+                  </div>
+                </div>
+
+                <!-- Email -->
+                <div class="col-md-6 mb-3">
+                  <label for="email" class="form-label">
+                    <i class="bi bi-envelope me-1"></i>
+                    Correo Electrónico <span class="text-danger">*</span>
+                  </label>
+                  <input 
+                    type="email" 
+                    class="form-control" 
+                    id="email"
+                    [(ngModel)]="usuario.email"
+                    name="email"
+                    required
+                    email
+                    #email="ngModel">
+                  <div *ngIf="email.invalid && email.touched" class="text-danger small mt-1">
+                    <div *ngIf="email.errors?.['required']">El email es obligatorio</div>
+                    <div *ngIf="email.errors?.['email']">Formato de email inválido</div>
+                  </div>
+                </div>
+
+                <!-- Teléfono -->
+                <div class="col-md-6 mb-3">
+                  <label for="telefono" class="form-label">
+                    <i class="bi bi-telephone me-1"></i>
+                    Teléfono <span class="text-danger">*</span>
+                  </label>
+                  <input 
+                    type="tel" 
+                    class="form-control" 
+                    id="telefono"
+                    [(ngModel)]="usuario.telefono"
+                    name="telefono"
+                    required
+                    pattern="^[0-9]{9,15}$"
+                    #telefono="ngModel">
+                  <div *ngIf="telefono.invalid && telefono.touched" class="text-danger small mt-1">
+                    <div *ngIf="telefono.errors?.['required']">El teléfono es obligatorio</div>
+                    <div *ngIf="telefono.errors?.['pattern']">Formato de teléfono inválido (9-15 dígitos)</div>
+                  </div>
+                </div>
+
+                <!-- Nacionalidad -->
+                <div class="col-md-6 mb-3">
+                  <label for="nacionalidad" class="form-label">
+                    <i class="bi bi-flag me-1"></i>
+                    Nacionalidad <span class="text-danger">*</span>
+                  </label>
+                  <select 
+                    class="form-select" 
+                    id="nacionalidad"
+                    [(ngModel)]="usuario.nacionalidad"
+                    name="nacionalidad"
+                    required
+                    #nacionalidad="ngModel">
+                    <option value="">Selecciona tu nacionalidad</option>
+                    <option value="Española">Española</option>
+                    <option value="Mexicana">Mexicana</option>
+                    <option value="Argentina">Argentina</option>
+                    <option value="Colombiana">Colombiana</option>
+                    <option value="Peruana">Peruana</option>
+                    <option value="Chilena">Chilena</option>
+                    <option value="Venezolana">Venezolana</option>
+                    <option value="Estadounidense">Estadounidense</option>
+                    <option value="Francesa">Francesa</option>
+                    <option value="Alemana">Alemana</option>
+                    <option value="Italiana">Italiana</option>
+                    <option value="Británica">Británica</option>
+                    <option value="Brasileña">Brasileña</option>
+                    <option value="Otra">Otra</option>
+                  </select>
+                  <div *ngIf="nacionalidad.invalid && nacionalidad.touched" class="text-danger small mt-1">
+                    <div *ngIf="nacionalidad.errors?.['required']">La nacionalidad es obligatoria</div>
+                  </div>
+                </div>
+
+                <!-- Número de Pasaporte -->
+                <div class="col-md-12 mb-3">
+                  <label for="numPasaporte" class="form-label">
+                    <i class="bi bi-passport me-1"></i>
+                    Número de Pasaporte <span class="text-danger">*</span>
+                  </label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    id="numPasaporte"
+                    [(ngModel)]="usuario.numPasaporte"
+                    name="numPasaporte"
+                    required
+                    minlength="5"
+                    #numPasaporte="ngModel">
+                  <div *ngIf="numPasaporte.invalid && numPasaporte.touched" class="text-danger small mt-1">
+                    <div *ngIf="numPasaporte.errors?.['required']">El número de pasaporte es obligatorio</div>
+                    <div *ngIf="numPasaporte.errors?.['minlength']">Mínimo 5 caracteres</div>
+                  </div>
+                </div>
+
+                <!-- Contraseña -->
+                <div class="col-md-12 mb-3">
+                  <label for="contrasena" class="form-label">
+                    <i class="bi bi-lock me-1"></i>
+                    Contraseña <span class="text-danger">*</span>
+                  </label>
+                  <div class="input-group">
+                    <input 
+                      [type]="mostrarPassword ? 'text' : 'password'" 
+                      class="form-control" 
+                      id="contrasena"
+                      [(ngModel)]="usuario.contrasena"
+                      name="contrasena"
+                      required
+                      minlength="6"
+                      #contrasena="ngModel">
+                    <button 
+                      class="btn btn-outline-secondary" 
+                      type="button"
+                      (click)="togglePasswordVisibility()">
+                      <i [class]="mostrarPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+                    </button>
+                  </div>
+                  <div *ngIf="contrasena.invalid && contrasena.touched" class="text-danger small mt-1">
+                    <div *ngIf="contrasena.errors?.['required']">La contraseña es obligatoria</div>
+                    <div *ngIf="contrasena.errors?.['minlength']">Mínimo 6 caracteres</div>
+                  </div>
+                  <div class="form-text">
+                    <small>La contraseña debe tener al menos 6 caracteres</small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Botones de acción -->
+              <div class="d-flex gap-2 mt-4">
+                <button 
+                  type="submit" 
+                  class="btn btn-warning flex-grow-1"
+                  [disabled]="registroForm.invalid || cargando">
+                  <span *ngIf="!cargando">
+                    <i class="bi bi-check-circle me-2"></i>
+                    Crear Cuenta
+                  </span>
+                  <span *ngIf="cargando">
+                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                    Registrando...
+                  </span>
+                </button>
+                <button 
+                  type="button" 
+                  class="btn btn-outline-secondary"
+                  (click)="onCancel()">
+                  <i class="bi bi-x-circle me-2"></i>
+                  Cancelar
+                </button>
+              </div>
+
+              <!-- Enlace para ir al login -->
+              <div class="text-center mt-4">
+                <p class="mb-0">
+                  ¿Ya tienes una cuenta? 
+                  <a href="javascript:void(0)" 
+                     class="text-decoration-none fw-bold" 
+                     (click)="irALogin()">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>
+                    Inicia Sesión aquí
+                  </a>
+                </p>
+              </div>
+
+              <!-- Términos y condiciones -->
+              <div class="text-center mt-3">
+                <small class="text-muted">
+                  Al registrarte, aceptas nuestros 
+                  <a href="#" class="text-decoration-none">Términos y Condiciones</a> 
+                  y nuestra 
+                  <a href="#" class="text-decoration-none">Política de Privacidad</a>
+                </small>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

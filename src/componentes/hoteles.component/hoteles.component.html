@@ -1,0 +1,129 @@
+<div class="container my-5">
+  <h1 class="text-center mb-4">Hoteles Disponibles</h1>
+  
+  <!-- Buscador y Filtros -->
+  <div class="card shadow-sm mb-5">
+    <div class="card-body">
+      <div class="row g-3">
+        <!-- Buscador por texto -->
+        <div class="col-md-5">
+          <label class="form-label fw-bold">Buscar hotel</label>
+          <div class="input-group">
+            <span class="input-group-text bg-white">
+              <i class="bi bi-search"></i>
+            </span>
+            <input 
+              type="text" 
+              class="form-control" 
+              placeholder="Nombre, ubicación o descripción..."
+              [(ngModel)]="terminoBusqueda"
+              (keyup.enter)="onBuscar()">
+          </div>
+        </div>
+
+        <!-- Filtro por ubicación -->
+        <div class="col-md-4">
+          <label class="form-label fw-bold">Ubicación</label>
+          <select class="form-select" [(ngModel)]="ubicacionFiltro" (change)="onBuscar()">
+            <option value="">Todas las ubicaciones</option>
+            <option *ngFor="let ubicacion of ubicaciones" [value]="ubicacion">
+              {{ ubicacion }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Filtro por precio máximo -->
+        <div class="col-md-3">
+          <label class="form-label fw-bold">
+            Precio máximo (XAF) - {{ formatearPrecio(precioMaximo) }}
+          </label>
+          <input 
+            type="range" 
+            class="form-range" 
+            min="0" 
+            max="200" 
+            step="5"
+            [(ngModel)]="precioMaximo"
+            (input)="onBuscar()">
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="col-12">
+          <button class="btn btn-primary" (click)="onBuscar()">
+            <i class="bi bi-search me-2"></i>Buscar
+          </button>
+          <button class="btn btn-secondary ms-2" (click)="limpiarFiltros()">
+            <i class="bi bi-x-circle me-2"></i>Limpiar filtros
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resultados -->
+  <div *ngIf="hotelesFiltrados.length === 0" class="text-center py-5">
+    <i class="bi bi-emoji-frown" style="font-size: 4rem;"></i>
+    <h3 class="mt-3">No se encontraron hoteles</h3>
+    <p class="text-muted">Intenta con otros criterios de búsqueda</p>
+  </div>
+
+  <!-- Lista de hoteles -->
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-4" *ngFor="let hotel of hotelesFiltrados">
+      <div class="card h-100 shadow-sm hover-card">
+        <!-- Foto del hotel -->
+        <div class="position-relative">
+          <img 
+            [src]="hotel.foto" 
+            [alt]="hotel.nombre"
+            class="card-img-top hotel-image"
+            (error)="hotel.foto = 'assets/images/hotel-placeholder.jpg'">
+          
+          <!-- Badge de calificación -->
+          <div class="position-absolute top-0 end-0 m-2">
+            <span class="badge bg-warning text-dark">
+              <i class="bi bi-star-fill me-1"></i>{{ hotel.calificacion }}
+            </span>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <!-- Nombre del hotel -->
+          <h5 class="card-title fw-bold">{{ hotel.nombre }}</h5>
+          
+          <!-- Ubicación -->
+          <p class="card-text text-muted mb-2">
+            <i class="bi bi-geo-alt-fill me-1"></i>
+            {{ hotel.ubicacion }}
+          </p>
+
+          <!-- Estrellas -->
+          <div class="mb-2">
+            <i *ngFor="let estrella of obtenerEstrellas(hotel.calificacion)" 
+               class="bi bi-star{{ estrella === 'half' ? '-half' : (estrella === 'full' ? '-fill' : '') }} text-warning"></i>
+          </div>
+
+          <!-- Descripción -->
+          <p class="card-text small text-muted">{{ hotel.descripcion }}</p>
+
+          <!-- Precio mínimo -->
+          <div class="mt-3">
+            <span class="text-muted">Desde</span>
+            <h4 class="text-primary d-inline-block ms-2">
+              {{ formatearPrecio(hotel.precioMinimo) }}
+              <small class="text-muted fs-6">/noche</small>
+            </h4>
+          </div>
+        </div>
+
+        <div class="card-footer bg-transparent border-0 pb-3">
+          <!-- Botón reservar ahora -->
+          <button class="btn btn-warning w-100 fw-bold" (click)="reservarAhora(hotel)">
+            <i class="bi bi-calendar-check me-2"></i>
+            Reservar ahora
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

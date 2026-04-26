@@ -1,0 +1,275 @@
+<div class="container mt-4">
+  <!-- Header con botón nueva reserva -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Gestión de Reservas</h2>
+    <button class="btn btn-primary" (click)="abrirModalNuevaReserva()">
+      <i class="bi bi-plus-circle"></i> Nueva Reserva
+    </button>
+  </div>
+
+  <!-- Reservas Pendientes -->
+  <div class="card mb-4">
+    <div class="card-header bg-warning text-dark">
+      <h5 class="mb-0">
+        <i class="bi bi-clock-history"></i> Reservas Pendientes
+        <span class="badge bg-dark ms-2">{{reservasPendientes().length}}</span>
+      </h5>
+    </div>
+    <div class="card-body">
+      @if (reservasPendientes().length === 0) {
+        <div class="text-center text-muted">
+          <i class="bi bi-inbox fs-1"></i>
+          <p>No hay reservas pendientes</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Cliente</th>
+                <th>Hotel</th>
+                <th>Habitación</th>
+                <th>Fechas</th>
+                <th>Huéspedes</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (reserva of reservasPendientes(); track reserva.id) {
+                <tr>
+                  <td><strong>{{reserva.codigo}}</strong></td>
+                  <td>{{reserva.nombreCliente}}</td>
+                  <td>{{reserva.nombreHotel}}</td>
+                  <td>{{reserva.nombreHabitacion}}</td>
+                  <td>
+                    <small>
+                      <i class="bi bi-calendar-check"></i> {{formatearFechaOnly(reserva.fechaEntrada)}}<br>
+                      <i class="bi bi-calendar-x"></i> {{formatearFechaOnly(reserva.fechaSalida)}}
+                    </small>
+                  </td>
+                  <td>{{reserva.numeroHuespedes}}</td>
+                  <td>${{reserva.precioTotal}}</td>
+                  <td><span class="badge bg-warning">Pendiente</span></td>
+                  <td>
+                    <div class="btn-group" role="group">
+                      <button class="btn btn-sm btn-outline-info" (click)="abrirModalVer(reserva)" title="Ver">
+                        <i class="bi bi-eye"></i>
+                      </button>
+                      <button class="btn btn-sm btn-outline-warning" (click)="abrirModalEditar(reserva)" title="Editar">
+                        <i class="bi bi-pencil"></i>
+                      </button>
+                      <button class="btn btn-sm btn-outline-danger" (click)="eliminarReserva(reserva.id)" title="Eliminar">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Reservas Confirmadas -->
+  <div class="card">
+    <div class="card-header bg-success text-white">
+      <h5 class="mb-0">
+        <i class="bi bi-check-circle-fill"></i> Reservas Confirmadas
+        <span class="badge bg-light text-success ms-2">{{reservasConfirmadas().length}}</span>
+      </h5>
+    </div>
+    <div class="card-body">
+      @if (reservasConfirmadas().length === 0) {
+        <div class="text-center text-muted">
+          <i class="bi bi-inbox fs-1"></i>
+          <p>No hay reservas confirmadas</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Cliente</th>
+                <th>Hotel</th>
+                <th>Habitación</th>
+                <th>Fechas</th>
+                <th>Huéspedes</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (reserva of reservasConfirmadas(); track reserva.id) {
+                <tr>
+                  <td><strong>{{reserva.codigo}}</strong></td>
+                  <td>{{reserva.nombreCliente}}</td>
+                  <td>{{reserva.nombreHotel}}</td>
+                  <td>{{reserva.nombreHabitacion}}</td>
+                  <td>
+                    <small>
+                      <i class="bi bi-calendar-check"></i> {{formatearFechaOnly(reserva.fechaEntrada)}}<br>
+                      <i class="bi bi-calendar-x"></i> {{formatearFechaOnly(reserva.fechaSalida)}}
+                    </small>
+                  </td>
+                  <td>{{reserva.numeroHuespedes}}</td>
+                  <td>${{reserva.precioTotal}}</td>
+                  <td><span class="badge bg-success">Confirmada</span></td>
+                  <td>
+                    <div class="btn-group" role="group">
+                      <button class="btn btn-sm btn-outline-info" (click)="abrirModalVer(reserva)" title="Ver">
+                        <i class="bi bi-eye"></i>
+                      </button>
+                      <button class="btn btn-sm btn-outline-danger" (click)="eliminarReserva(reserva.id)" title="Eliminar">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Modal para crear/editar reserva -->
+  @if (mostrarModal()) {
+    <div class="modal show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title">
+              <i class="bi bi-calendar-plus"></i>
+              {{editando() ? 'Editar Reserva' : 'Nueva Reserva'}}
+            </h5>
+            <button type="button" class="btn-close btn-close-white" (click)="cerrarModal()"></button>
+          </div>
+          <div class="modal-body">
+            <form>
+              <!-- Código de reserva (solo lectura) -->
+              <div class="mb-3">
+                <label class="form-label fw-bold">Código de Reserva</label>
+                <input type="text" class="form-control bg-light" [(ngModel)]="nuevaReserva.codigo" name="codigo" readonly>
+                <small class="text-muted">Código único generado automáticamente</small>
+              </div>
+
+              <!-- Datos del cliente -->
+              <div class="row">
+                <div class="col-md-12 mb-3">
+                  <label class="form-label fw-bold">Nombre del Cliente *</label>
+                  <input type="text" class="form-control" [(ngModel)]="nuevaReserva.nombreCliente" name="nombreCliente" required>
+                </div>
+              </div>
+
+              <!-- Selección de Hotel y Habitación -->
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-bold">Seleccionar Hotel *</label>
+                  <select class="form-select" [(ngModel)]="nuevaReserva.idHotel" name="idHotel" (change)="onHotelChange()" required>
+                    <option value="">Seleccione un hotel</option>
+                    @for (hotel of hotelesDisponibles; track hotel.id) {
+                      <option [value]="hotel.id">
+                        {{hotel.nombre}} - {{hotel.ciudad}}
+                      </option>
+                    }
+                  </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-bold">Seleccionar Habitación *</label>
+                  <select class="form-select" [(ngModel)]="nuevaReserva.idHabitacion" name="idHabitacion" (change)="calcularPrecioTotal()" [disabled]="!nuevaReserva.idHotel" required>
+                    <option value="">Seleccione una habitación</option>
+                    @for (habitacion of habitacionesFiltradas(); track habitacion.id) {
+                      <option [value]="habitacion.id">
+                        {{habitacion.nombre}} - ${{habitacion.precioPorNoche}}/noche (Cap: {{habitacion.capacidad}})
+                      </option>
+                    }
+                  </select>
+                  @if (!nuevaReserva.idHotel) {
+                    <small class="text-muted">Primero seleccione un hotel</small>
+                  }
+                </div>
+              </div>
+
+              <!-- Fechas -->
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <label class="form-label fw-bold">Fecha de Reserva *</label>
+                  <input type="datetime-local" class="form-control bg-light" [(ngModel)]="nuevaReserva.fechaReserva" name="fechaReserva" 
+                         [value]="nuevaReserva.fechaReserva | date:'yyyy-MM-ddTHH:mm'" readonly>
+                  <small class="text-muted">Fecha actual automática</small>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label fw-bold">Fecha de Entrada *</label>
+                  <input type="date" class="form-control" [(ngModel)]="nuevaReserva.fechaEntrada" name="fechaEntrada" 
+                         (change)="onFechaChange()" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label fw-bold">Fecha de Salida *</label>
+                  <input type="date" class="form-control" [(ngModel)]="nuevaReserva.fechaSalida" name="fechaSalida" 
+                         (change)="onFechaChange()" required>
+                </div>
+              </div>
+
+              <!-- Huéspedes y precio -->
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-bold">Número de Huéspedes *</label>
+                  <input type="number" class="form-control" [(ngModel)]="nuevaReserva.numeroHuespedes" name="numeroHuespedes" 
+                         min="1" max="10" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-bold">Precio Total</label>
+                  <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input type="number" class="form-control bg-light" [(ngModel)]="nuevaReserva.precioTotal" name="precioTotal" readonly>
+                  </div>
+                  <small class="text-muted">Calculado automáticamente según días y habitación</small>
+                </div>
+              </div>
+
+              <!-- Estado de reserva (oculto/readonly) -->
+              <div class="mb-3" style="display: none;">
+                <input type="hidden" [(ngModel)]="nuevaReserva.estadoReserva" name="estadoReserva">
+              </div>
+
+              <!-- Pedido especial -->
+              <div class="mb-3">
+                <label class="form-label fw-bold">Pedido Especial</label>
+                <textarea class="form-control" rows="3" [(ngModel)]="nuevaReserva.pedidoEspecial" name="pedidoEspecial" 
+                          placeholder="Ej: Necesito cama extra, alergias alimentarias, celebración especial, etc."></textarea>
+                <small class="text-muted">Indique cualquier requerimiento especial para su estadía</small>
+              </div>
+
+              <!-- Mensaje informativo del estado -->
+              <div class="alert alert-info mt-3">
+                <i class="bi bi-info-circle"></i>
+                <strong>Información:</strong> 
+                @if (!editando()) {
+                  Las nuevas reservas se crean automáticamente con estado <strong>"Pendiente"</strong>
+                } @else {
+                  El estado de la reserva es <strong>{{nuevaReserva.estadoReserva === 'pendiente' ? 'Pendiente' : 'Confirmada'}}</strong> y no puede ser modificado desde este formulario
+                }
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="cerrarModal()">
+              <i class="bi bi-x-circle"></i> Cancelar
+            </button>
+            <button type="button" class="btn btn-primary" (click)="guardarReserva()">
+              <i class="bi bi-save"></i> {{editando() ? 'Actualizar' : 'Guardar'}}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

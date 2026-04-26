@@ -1,0 +1,53 @@
+<div class="main-content">
+  <!-- Navbar siempre visible -->
+  <app-navbar 
+    (registerClick)="abrirRegistro()" 
+    (loginClick)="abrirLogin()"
+    (hotelesClick)="mostrarComponenteHoteles()"
+    (inicioClick)="mostrarContenidoPrincipal()"
+    (misReservasClick)="mostrarComponenteReservas()"
+    (logoutClick)="onLogout()"
+    (perfilClick)="onPerfilClick()"
+    (notificacionesClick)="onNotificacionesClick()"
+    (favoritosClick)="onFavoritosClick()">
+  </app-navbar>
+  
+  <!-- Contenido condicional -->
+  <!-- Mostrar carrusel y contenido principal -->
+  <div *ngIf="mostrarContenidoPrincipalFlag">
+    <app-carrusel></app-carrusel>
+    <app-destinos></app-destinos>
+    <app-otros-componentes></app-otros-componentes>
+  </div>
+  
+  <!-- Mostrar hoteles -->
+  <div *ngIf="mostrarHotelesFlag">
+    <app-hoteles></app-hoteles>
+  </div>
+  
+  <!-- Mostrar reservas -->
+  <div *ngIf="mostrarReservasFlag">
+    <app-reservas></app-reservas>
+  </div>
+  
+  <!-- Footer siempre visible -->
+  <app-footer></app-footer>
+  
+  <!-- Componentes de registro y login (modales) -->
+  <app-registro #registroComponent></app-registro>
+  <app-login #loginComponent (loginSuccess)="onLoginSuccess($event)"></app-login>
+</div>
+
+<!-- Notificación toast -->
+<div *ngIf="mostrarNotificacion" class="toast-notification" [class]="getNotificacionClass()" style="min-width: 300px;">
+  <div class="toast-body d-flex justify-content-between align-items-center">
+    <span>
+      <i class="bi" [class.bi-check-circle]="tipoNotificacion === 'success'" 
+         [class.bi-exclamation-triangle]="tipoNotificacion === 'error'"
+         [class.bi-info-circle]="tipoNotificacion === 'info'"
+         [class.bi-exclamation-circle]="tipoNotificacion === 'warning'"></i>
+      {{ mensajeNotificacion }}
+    </span>
+    <button type="button" class="btn-close btn-close-white" (click)="cerrarNotificacion()"></button>
+  </div>
+</div>

@@ -1,0 +1,27 @@
+.hover-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+}
+
+.hover-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.2) !important;
+}
+
+.hotel-image {
+  height: 200px;
+  object-fit: cover;
+  border-top-left-radius: calc(0.25rem - 1px);
+  border-top-right-radius: calc(0.25rem - 1px);
+}
+
+input[type="range"] {
+  width: 100%;
+  padding: 0;
+}
+
+@media (max-width: 768px) {
+  .hotel-image {
+    height: 180px;
+  }
+}
