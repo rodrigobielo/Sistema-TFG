@@ -1,17 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+// src/app/components/hoteles/hoteles.component.ts
+
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
-
-export interface Hotel {
-  id: number;
-  nombre: string;
-  ubicacion: string;
-  precioMinimo: number;
-  foto: string;
-  descripcion: string;
-  calificacion: number;
-}
+import { RouterModule, Router } from '@angular/router';
+import { HotelesService } from '../../servicios/hoteles.service';
+import { Hotel } from '../../modelos/hoteles.model';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-hoteles',
@@ -20,78 +15,68 @@ export interface Hotel {
   templateUrl: './hoteles.component.html',
   styleUrls: ['./hoteles.component.css']
 })
-export class HotelesComponent implements OnInit {
+export class HotelesComponent implements OnInit, OnDestroy {
   hoteles: Hotel[] = [];
   hotelesFiltrados: Hotel[] = [];
   terminoBusqueda: string = '';
-  precioMaximo: number = 1000;
+  precioMaximo: number = 200; // Cambiado a 200 para que coincida con el slider del HTML
   ubicacionFiltro: string = '';
   ubicaciones: string[] = [];
+  cargando: boolean = false;
+  private subscriptions: Subscription = new Subscription();
+
+  constructor(
+    private hotelesService: HotelesService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.cargarHoteles();
+    this.cargarUbicaciones();
+    
+    // Suscribirse a cambios en favoritos
+    this.subscriptions.add(
+      this.hotelesService.favoritos$.subscribe(() => {
+        this.actualizarEstadoFavoritos();
+      })
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 
   cargarHoteles(): void {
-    this.hoteles = [
-      {
-        id: 1,
-        nombre: 'Grand Plaza Hotel',
-        ubicacion: 'Malabo, Guinea Ecuatorial',
-        precioMinimo: 120,
-        foto: 'assets/images/hotel1.jpg',
-        descripcion: 'Hotel de lujo en el centro de Malabo con vistas espectaculares',
-        calificacion: 4.8
-      },
-      {
-        id: 2,
-        nombre: 'Ocean View Resort',
-        ubicacion: 'Bata, Guinea Ecuatorial',
-        precioMinimo: 95,
-        foto: 'assets/images/hotel2.jpg',
-        descripcion: 'Resort frente al mar con piscina infinita',
-        calificacion: 4.6
-      },
-      {
-        id: 3,
-        nombre: 'Mountain Paradise',
-        ubicacion: 'Monte Alen, Guinea Ecuatorial',
-        precioMinimo: 85,
-        foto: 'assets/images/hotel3.jpg',
-        descripcion: 'Rodeado de montañas, ideal para escapadas',
-        calificacion: 4.4
-      },
-      {
-        id: 4,
-        nombre: 'City Central Hotel',
-        ubicacion: 'Malabo, Guinea Ecuatorial',
-        precioMinimo: 75,
-        foto: 'assets/images/hotel4.jpg',
-        descripcion: 'Moderno hotel en el distrito financiero',
-        calificacion: 4.3
-      },
-      {
-        id: 5,
-        nombre: 'Beachfront Suites',
-        ubicacion: 'Luba, Guinea Ecuatorial',
-        precioMinimo: 110,
-        foto: 'assets/images/hotel5.jpg',
-        descripcion: 'Suites de lujo con vista al mar',
-        calificacion: 4.7
-      },
-      {
-        id: 6,
-        nombre: 'Historic Downtown Inn',
-        ubicacion: 'Mbini, Guinea Ecuatorial',
-        precioMinimo: 90,
-        foto: 'assets/images/hotel6.jpg',
-        descripcion: 'Hotel boutique en el centro histórico',
-        calificacion: 4.5
-      }
-    ];
+    this.cargando = true;
+    this.subscriptions.add(
+      this.hotelesService.getHoteles().subscribe({
+        next: (hoteles) => {
+          this.hoteles = hoteles;
+          this.filtrarHoteles();
+          this.cargando = false;
+        },
+        error: (error) => {
+          console.error('Error al cargar hoteles:', error);
+          alert('No se pudieron cargar los hoteles. Verifique la conexión con el servidor.');
+          this.cargando = false;
+        }
+      })
+    );
+  }
 
-    this.ubicaciones = [...new Set(this.hoteles.map(hotel => hotel.ubicacion))];
-    this.filtrarHoteles();
+  cargarUbicaciones(): void {
+    this.subscriptions.add(
+      this.hotelesService.getUbicaciones().subscribe({
+        next: (ubicaciones) => {
+          this.ubicaciones = ubicaciones;
+        },
+        error: (error) => {
+          console.error('Error al cargar ubicaciones:', error);
+          // Si no funciona el endpoint, extraer de hoteles
+          this.ubicaciones = [...new Set(this.hoteles.map(hotel => hotel.ubicacion))];
+        }
+      })
+    );
   }
 
   filtrarHoteles(): void {
@@ -107,29 +92,57 @@ export class HotelesComponent implements OnInit {
     });
   }
 
+  actualizarEstadoFavoritos(): void {
+    this.hoteles = this.hoteles.map(hotel => ({
+      ...hotel,
+      esFavorito: this.hotelesService.esFavorito(hotel.id)
+    }));
+    this.filtrarHoteles();
+  }
+
   onBuscar(): void {
     this.filtrarHoteles();
   }
 
   limpiarFiltros(): void {
     this.terminoBusqueda = '';
-    this.precioMaximo = 1000;
+    this.precioMaximo = 200;
     this.ubicacionFiltro = '';
     this.filtrarHoteles();
   }
 
   reservarAhora(hotel: Hotel): void {
-    console.log('Reservando hotel:', hotel);
-    alert(`¡Gracias por tu interés! Pronto podrás reservar en ${hotel.nombre}`);
+    // Navegar a la página de reserva con el hotel seleccionado
+    this.router.navigate(['/reservas', hotel.id], { state: { hotel } });
+  }
+
+  toggleFavorito(event: Event, hotel: Hotel): void {
+    event.stopPropagation(); // Evitar que el click propague al botón de reserva
+    
+    if (!this.hotelesService['getUsuarioId']()) {
+      alert('Por favor inicie sesión para agregar hoteles a favoritos');
+      return;
+    }
+    
+    this.subscriptions.add(
+      this.hotelesService.toggleFavorito(hotel.id).subscribe({
+        next: () => {
+          hotel.esFavorito = !hotel.esFavorito;
+          const mensaje = hotel.esFavorito 
+            ? `${hotel.nombre} agregado a favoritos` 
+            : `${hotel.nombre} eliminado de favoritos`;
+          console.log(mensaje);
+        },
+        error: (error) => {
+          console.error('Error al modificar favorito:', error);
+          alert('Error al modificar favoritos. Intente nuevamente.');
+        }
+      })
+    );
   }
 
   formatearPrecio(precio: number): string {
-    return new Intl.NumberFormat('es-ES', {
-      style: 'currency',
-      currency: 'XAF',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    }).format(precio);
+    return this.hotelesService.formatearPrecio(precio);
   }
 
   obtenerEstrellas(calificacion: number): string[] {
